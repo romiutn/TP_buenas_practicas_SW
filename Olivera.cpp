@@ -1,12 +1,70 @@
- #include <stdio.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 struct datosAlmacenados {
     int Direccion;
     int Medicion;
     char UnidaddeMedida[100];
 };
+
+void convertirMayusculas(char *cadena) {
+    for (int i = 0; cadena[i] != '\0'; i++) {
+        cadena[i] = (char)toupper((unsigned char)cadena[i]);
+    }
+}
+
+int ingresarNodo(struct datosAlmacenados *nodo) {
+    char unidad[100];
+
+    do {
+        printf("Direccion (1 a 124): ");
+        if (scanf("%d", &nodo->Direccion) != 1)
+            return 0;
+    } while (nodo->Direccion < 1 || nodo->Direccion > 124);
+
+    printf("Medicion: ");
+    if (scanf("%d", &nodo->Medicion) != 1)
+        return 0;
+
+    printf("Unidad de medida: ");
+    if (scanf("%99s", unidad) != 1)
+        return 0;
+
+    convertirMayusculas(unidad);
+    strcpy(nodo->UnidaddeMedida, unidad);
+
+    return 1;
+}
+
+void imprimirNodos(const struct datosAlmacenados *p, int nodos) {
+    char unidad[100];
+    int encontrados = 0;
+
+    if (nodos == 0) {
+        printf("No hay nodos almacenados.\n");
+        return;
+    }
+
+    printf("Ingrese la unidad de medida a buscar: ");
+    if (scanf("%99s", unidad) != 1)
+        return;
+
+    convertirMayusculas(unidad);
+
+    for (int i = 0; i < nodos; i++) {
+        if (strcmp(p[i].UnidaddeMedida, unidad) == 0) {
+            printf("\nDireccion: %d\n", p[i].Direccion);
+            printf("Medicion: %d\n", p[i].Medicion);
+            printf("Unidad de medida: %s\n", p[i].UnidaddeMedida);
+            encontrados++;
+        }
+    }
+
+    if (encontrados == 0)
+        printf("No se encontraron nodos.\n");
+}
 
 int main() {
     struct datosAlmacenados *p = NULL;
@@ -58,22 +116,7 @@ int main() {
             for (int i = nodos; i < nodos + cantidad; i++) {
                 printf("\nNodo %d\n", i + 1);
 
-                do {
-                    printf("Direccion (1 a 124): ");
-                    if (scanf("%d", &p[i].Direccion) != 1) {
-                        free(p);
-                        return 1;
-                    }
-                } while (p[i].Direccion < 1 || p[i].Direccion > 124);
-
-                printf("Medicion: ");
-                if (scanf("%d", &p[i].Medicion) != 1) {
-                    free(p);
-                    return 1;
-                }
-
-                printf("Unidad de medida: ");
-                if (scanf("%99s", p[i].UnidaddeMedida) != 1) {
+                if (!ingresarNodo(&p[i])) {
                     free(p);
                     return 1;
                 }
@@ -85,7 +128,7 @@ int main() {
         }
 
         case 3:
-            printf("Busqueda pendiente de implementar.\n");
+            imprimirNodos(p, nodos);
             break;
 
         case 4:
